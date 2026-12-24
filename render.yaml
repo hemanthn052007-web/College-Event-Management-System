@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: college-event-management
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: 8080

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Events')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">College Events</h1>
+            <p class="text-muted mb-0">Search by name or venue, or filter by category.</p>
+        </div>
+        <span class="badge text-bg-light border text-dark fs-6 align-self-start align-self-md-center"
+              th:text="${#lists.size(events)} + ' event(s) found'">0 event(s) found</span>
+    </div>
+
+    <!-- Search & Category Filter Form -->
+    <form th:action="@{/events}" method="get" class="content-card p-3 mb-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="keyword" class="form-control border-start-0"
+                           th:value="${keyword}" placeholder="Search by event name, description, or venue...">
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat.name()}"
+                            th:text="${cat.displayName}"
+                            th:selected="${selectedCategory == cat}">Category</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-navy flex-grow-1">Filter</button>
+                <a th:href="@{/events}" class="btn btn-outline-secondary" title="Reset filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Empty State -->
+    <div th:if="${#lists.isEmpty(events)}" class="content-card p-5 text-center">
+        <i class="bi bi-calendar-x fs-1 text-muted d-block mb-2"></i>
+        <h2 class="h5 fw-bold">No matching events found</h2>
+        <p class="text-muted mb-3">Try clearing your search keyword or selecting a different category.</p>
+        <a th:href="@{/events}" class="btn btn-outline-navy btn-sm">Show All Events</a>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="row g-4" th:if="${!#lists.isEmpty(events)}">
+        <div class="col-md-6 col-lg-4" th:each="event : ${events}"
+             th:with="regCount=${registrationCounts[event.id] ?: 0}, seatsLeft=${event.maxSeats - regCount}">
+            <div class="event-card h-100 p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge-category"
+                          th:classappend="' badge-' + ${event.category.name()}"
+                          th:text="${event.category.displayName}">Category</span>
+
+                    <span th:if="${event.deadlinePassed}" class="badge text-bg-secondary">Closed</span>
+                    <span th:if="${!event.deadlinePassed && seatsLeft <= 0}" class="badge text-bg-danger">Full</span>
+                    <span th:if="${!event.deadlinePassed && seatsLeft > 0}" class="badge text-bg-success">Open</span>
+                </div>
+
+                <h2 class="h5 fw-bold mb-2" th:text="${event.name}">Event Name</h2>
+                <p class="text-muted small flex-grow-1"
+                   th:text="${#strings.abbreviate(event.description, 115)}">Description...</p>
+
+                <ul class="list-unstyled small text-muted mb-3">
+                    <li class="mb-1">
+                        <i class="bi bi-calendar3 me-2 text-primary"></i>
+                        <span th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy')}">Date</span>
+                        &middot;
+                        <span th:text="${#temporals.format(event.eventTime, 'hh:mm a')}">Time</span>
+                    </li>
+                    <li class="mb-1">
+                        <i class="bi bi-geo-alt me-2 text-primary"></i>
+                        <span th:text="${event.venue}">Venue</span>
+                    </li>
+                    <li class="mb-1">
+                        <i class="bi bi-clock-history me-2 text-primary"></i>
+                        Last date:
+                        <span th:text="${#temporals.format(event.lastDateToRegister, 'dd MMM yyyy')}">Deadline</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-people me-2 text-primary"></i>
+                        <span th:text="${regCount} + ' / ' + ${event.maxSeats} + ' registered'">0 / 50 registered</span>
+                    </li>
+                </ul>
+
+                <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-navy btn-sm w-100">
+                    View Details
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

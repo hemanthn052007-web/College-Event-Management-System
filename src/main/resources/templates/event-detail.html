@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${event.name})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <a th:href="@{/events}" class="text-decoration-none small fw-semibold d-inline-block mb-3">
+        <i class="bi bi-arrow-left me-1"></i>Back to All Events
+    </a>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row g-4">
+        <!-- Main Event Information -->
+        <div class="col-lg-8">
+            <div class="content-card p-4 p-md-5 h-100">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge-category"
+                          th:classappend="' badge-' + ${event.category.name()}"
+                          th:text="${event.category.displayName}">Category</span>
+
+                    <span th:if="${deadlinePassed}" class="badge text-bg-secondary">Registration Closed</span>
+                    <span th:if="${!deadlinePassed && isFull}" class="badge text-bg-danger">Seats Full</span>
+                    <span th:if="${!deadlinePassed && !isFull}" class="badge text-bg-success">Registration Open</span>
+                </div>
+
+                <h1 class="h2 fw-bold mb-3" th:text="${event.name}">Event Name</h1>
+
+                <h2 class="h6 text-uppercase text-muted fw-bold mt-4 mb-2">About This Event</h2>
+                <p class="lh-lg mb-4" style="white-space: pre-line;" th:text="${event.description}">
+                    Full event description goes here.
+                </p>
+
+                <div class="row g-3 border-top pt-3">
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Date</div>
+                        <div class="fw-semibold">
+                            <i class="bi bi-calendar3 me-1 text-primary"></i>
+                            <span th:text="${#temporals.format(event.eventDate, 'EEEE, dd MMMM yyyy')}">Date</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Time</div>
+                        <div class="fw-semibold">
+                            <i class="bi bi-clock me-1 text-primary"></i>
+                            <span th:text="${#temporals.format(event.eventTime, 'hh:mm a')}">Time</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Venue</div>
+                        <div class="fw-semibold">
+                            <i class="bi bi-geo-alt me-1 text-primary"></i>
+                            <span th:text="${event.venue}">Venue</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Last Date to Register</div>
+                        <div class="fw-semibold" th:classappend="${deadlinePassed} ? 'text-danger'">
+                            <i class="bi bi-calendar-check me-1"></i>
+                            <span th:text="${#temporals.format(event.lastDateToRegister, 'dd MMM yyyy')}">Deadline</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Action Sidebar -->
+        <div class="col-lg-4">
+            <div class="content-card p-4">
+                <h2 class="h5 fw-bold mb-3">Seat Availability</h2>
+
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Registered</span>
+                    <span class="fw-semibold" th:text="${registeredCount} + ' / ' + ${event.maxSeats}">0 / 50</span>
+                </div>
+
+                <!-- Seat Fill Progress Bar -->
+                <div class="progress seat-progress mb-2" role="progressbar"
+                     th:with="pct=${event.maxSeats > 0 ? (registeredCount * 100 / event.maxSeats) : 0}">
+                    <div class="progress-bar"
+                         th:classappend="${isFull} ? 'bg-danger' : 'bg-success'"
+                         th:style="'width: ' + ${pct} + '%;'"></div>
+                </div>
+
+                <p class="small text-muted mb-4">
+                    <span th:if="${seatsLeft > 0}" th:text="${seatsLeft} + ' seat(s) remaining.'">10 seats left</span>
+                    <span th:if="${seatsLeft == 0}" class="text-danger fw-semibold">All seats are currently booked.</span>
+                </p>
+
+                <!-- CASE 1: Logged-in Student -->
+                <div th:if="${isStudent}">
+                    <!-- Already registered -> show Cancel button -->
+                    <div th:if="${alreadyRegistered}">
+                        <div class="alert alert-success small py-2 mb-3">
+                            <i class="bi bi-check-circle-fill me-1"></i> You are registered for this event.
+                        </div>
+                        <form th:action="@{/events/{id}/cancel(id=${event.id})}" method="post"
+                              onsubmit="return confirm('Are you sure you want to cancel your registration?');">
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-x-circle me-1"></i>Cancel Registration
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Not registered yet -->
+                    <div th:if="${!alreadyRegistered}">
+                        <div th:if="${deadlinePassed}" class="alert alert-secondary small py-2 mb-0">
+                            <i class="bi bi-lock-fill me-1"></i> Registration closed because the deadline has passed.
+                        </div>
+                        <div th:if="${!deadlinePassed && isFull}" class="alert alert-danger small py-2 mb-0">
+                            <i class="bi bi-people-fill me-1"></i> Registration closed because seats are full.
+                        </div>
+                        <form th:if="${!deadlinePassed && !isFull}"
+                              th:action="@{/events/{id}/register(id=${event.id})}" method="post">
+                            <button type="submit" class="btn btn-navy w-100 py-2">
+                                <i class="bi bi-check2-square me-1"></i>Register Now
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- CASE 2: Anonymous Visitor -->
+                <div sec:authorize="isAnonymous()">
+                    <p class="small text-muted mb-3">Log in with a student account to register for this event.</p>
+                    <a th:href="@{/login}" class="btn btn-navy w-100 mb-2">Log In to Register</a>
+                    <a th:href="@{/signup}" class="btn btn-outline-navy w-100">New Student? Sign Up</a>
+                </div>
+
+                <!-- CASE 3: Logged-in Admin -->
+                <div sec:authorize="hasRole('ADMIN')" class="d-grid gap-2">
+                    <a th:href="@{/admin/events/{id}/registrations(id=${event.id})}" class="btn btn-navy">
+                        <i class="bi bi-people me-1"></i>View Registrations
+                    </a>
+                    <a th:href="@{/admin/events/{id}/edit(id=${event.id})}" class="btn btn-outline-navy">
+                        <i class="bi bi-pencil-square me-1"></i>Edit Event
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

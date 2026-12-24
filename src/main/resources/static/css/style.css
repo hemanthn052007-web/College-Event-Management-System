@@ -1,0 +1,199 @@
+/* =========================================
+   CampusPulse - College Event Management System
+   Custom styles built on top of Bootstrap 5
+   ========================================= */
+
+:root {
+    --brand-navy: #1b365d;
+    --brand-navy-dark: #12243f;
+    --brand-teal: #0f766e;
+    --surface-bg: #f6f7f9;
+    --card-border: #e5e9f0;
+    --text-main: #1f2937;
+    --text-muted: #5b6678;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-bg);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Navbar */
+.site-navbar {
+    background-color: var(--brand-navy);
+    box-shadow: 0 2px 10px rgba(18, 36, 63, 0.12);
+}
+
+.site-navbar .navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+
+.site-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    transition: color 0.15s ease;
+}
+
+.site-navbar .nav-link:hover,
+.site-navbar .nav-link.active {
+    color: #ffffff;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, var(--brand-navy) 0%, #244b7c 65%, var(--brand-teal) 100%);
+    color: #ffffff;
+    border-radius: 1rem;
+    padding: 3.5rem 2.5rem;
+}
+
+.hero-section h1 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+/* Primary Buttons */
+.btn-navy {
+    background-color: var(--brand-navy);
+    border-color: var(--brand-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-navy:hover,
+.btn-navy:focus {
+    background-color: var(--brand-navy-dark);
+    border-color: var(--brand-navy-dark);
+    color: #ffffff;
+}
+
+.btn-outline-navy {
+    border-color: var(--brand-navy);
+    color: var(--brand-navy);
+    font-weight: 600;
+}
+
+.btn-outline-navy:hover {
+    background-color: var(--brand-navy);
+    color: #ffffff;
+}
+
+/* Cards */
+.event-card,
+.content-card,
+.stat-card {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 0.85rem;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.event-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--brand-navy);
+    line-height: 1.1;
+}
+
+/* Category Badges */
+.badge-category {
+    font-weight: 600;
+    font-size: 0.78rem;
+    padding: 0.35em 0.75em;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+}
+
+.badge-TECHNICAL {
+    background-color: #e0edff;
+    color: #1d4ed8;
+}
+
+.badge-CULTURAL {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.badge-SPORTS {
+    background-color: #d1fae5;
+    color: #047857;
+}
+
+/* Auth Form Container */
+.auth-card {
+    max-width: 480px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 1rem;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+}
+
+/* Category Quick-Pick Tile on Home */
+.category-tile {
+    display: block;
+    text-decoration: none;
+    color: var(--text-main);
+    background-color: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 0.85rem;
+    padding: 1.4rem;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.category-tile:hover {
+    color: var(--brand-navy);
+    border-color: var(--brand-navy);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(27, 54, 93, 0.08);
+}
+
+.category-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+/* Footer */
+.site-footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--card-border);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* Ensure crisp progress bar */
+.seat-progress {
+    height: 8px;
+    border-radius: 999px;
+    background-color: #e9eef5;
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 2.25rem 1.5rem;
+    }
+}

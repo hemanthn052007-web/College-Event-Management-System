@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Hero Banner -->
+    <section class="hero-section mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <h1 class="display-5 mb-3">Discover and join every event happening on campus.</h1>
+                <p class="lead text-white-50 mb-4">
+                    From 24-hour hackathons and cultural nights to inter-department tournaments,
+                    browse upcoming college events and reserve your seat in one click.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/events}" class="btn btn-light btn-lg fw-semibold px-4">
+                        <i class="bi bi-compass me-2"></i>Browse Events
+                    </a>
+                    <a sec:authorize="isAnonymous()" th:href="@{/signup}" class="btn btn-outline-light btn-lg px-4">
+                        Create Student Account
+                    </a>
+                    <a sec:authorize="hasRole('STUDENT')" th:href="@{/my-events}" class="btn btn-outline-light btn-lg px-4">
+                        View My Events
+                    </a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-outline-light btn-lg px-4">
+                        Go to Admin Dashboard
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-4 d-inline-block text-start">
+                    <div class="small text-white-50 text-uppercase fw-semibold mb-1">Currently Listed</div>
+                    <div class="display-4 fw-bold" th:text="${totalUpcoming}">6</div>
+                    <div class="text-white-50">Upcoming campus events</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Browse by Category -->
+    <section class="mb-5">
+        <h2 class="h4 fw-bold mb-3">Browse by Category</h2>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <a th:href="@{/events(category='TECHNICAL')}" class="category-tile h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="category-icon badge-TECHNICAL"><i class="bi bi-cpu"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Technical</h3>
+                            <p class="text-muted small mb-0">Hackathons, coding contests &amp; workshops</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/events(category='CULTURAL')}" class="category-tile h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="category-icon badge-CULTURAL"><i class="bi bi-music-note-beamed"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Cultural</h3>
+                            <p class="text-muted small mb-0">Music, dance, drama &amp; photography fests</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/events(category='SPORTS')}" class="category-tile h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="category-icon badge-SPORTS"><i class="bi bi-trophy"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Sports</h3>
+                            <p class="text-muted small mb-0">Tournaments, qualifiers &amp; athletic meets</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Upcoming Events -->
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">Upcoming Highlights</h2>
+            <a th:href="@{/events}" class="btn btn-outline-navy btn-sm">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(featuredEvents)}" class="content-card p-5 text-center text-muted">
+            No upcoming events have been scheduled yet. Check back soon!
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(featuredEvents)}">
+            <div class="col-md-4" th:each="event : ${featuredEvents}"
+                 th:with="regCount=${registrationCounts[event.id] ?: 0}, seatsLeft=${event.maxSeats - regCount}">
+                <div class="event-card h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge-category"
+                              th:classappend="' badge-' + ${event.category.name()}"
+                              th:text="${event.category.displayName}">Technical</span>
+
+                        <span th:if="${event.deadlinePassed}" class="badge text-bg-secondary">Closed</span>
+                        <span th:if="${!event.deadlinePassed && seatsLeft <= 0}" class="badge text-bg-danger">Full</span>
+                        <span th:if="${!event.deadlinePassed && seatsLeft > 0}" class="badge text-bg-success">Open</span>
+                    </div>
+
+                    <h3 class="h5 fw-bold mb-2" th:text="${event.name}">Event Name</h3>
+                    <p class="text-muted small flex-grow-1"
+                       th:text="${#strings.abbreviate(event.description, 110)}">Short description...</p>
+
+                    <div class="small text-muted mb-3">
+                        <div class="mb-1">
+                            <i class="bi bi-calendar3 me-2 text-primary"></i>
+                            <span th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy')}">01 Jan 2027</span>
+                            &middot;
+                            <span th:text="${#temporals.format(event.eventTime, 'hh:mm a')}">09:00 AM</span>
+                        </div>
+                        <div class="mb-1">
+                            <i class="bi bi-geo-alt me-2 text-primary"></i>
+                            <span th:text="${event.venue}">Auditorium</span>
+                        </div>
+                        <div>
+                            <i class="bi bi-people me-2 text-primary"></i>
+                            <span th:text="${seatsLeft > 0 ? seatsLeft + ' seats left' : 'No seats left'}">20 seats left</span>
+                        </div>
+                    </div>
+
+                    <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-navy btn-sm w-100">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign Up')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="auth-card p-4 p-md-5">
+        <div class="text-center mb-4">
+            <h1 class="h3 fw-bold mb-1">Student Sign Up</h1>
+            <p class="text-muted small mb-0">Register once to discover and join college events.</p>
+        </div>
+
+        <form th:action="@{/signup}" th:object="${signupForm}" method="post" novalidate>
+            <div class="mb-3">
+                <label for="fullName" class="form-label fw-semibold">Full Name</label>
+                <input type="text" id="fullName" th:field="*{fullName}" class="form-control"
+                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                       placeholder="e.g., Rohan Verma">
+                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label fw-semibold">College Email</label>
+                <input type="email" id="email" th:field="*{email}" class="form-control"
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                       placeholder="rohan@college.edu">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label for="rollNumber" class="form-label fw-semibold">Roll Number</label>
+                    <input type="text" id="rollNumber" th:field="*{rollNumber}" class="form-control"
+                           th:classappend="${#fields.hasErrors('rollNumber')} ? 'is-invalid'"
+                           placeholder="e.g., 23CS052">
+                    <div class="invalid-feedback" th:errors="*{rollNumber}"></div>
+                </div>
+
+                <div class="col-sm-6">
+                    <label for="department" class="form-label fw-semibold">Department</label>
+                    <input type="text" id="department" th:field="*{department}" class="form-control"
+                           th:classappend="${#fields.hasErrors('department')} ? 'is-invalid'"
+                           placeholder="e.g., Computer Science">
+                    <div class="invalid-feedback" th:errors="*{department}"></div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label fw-semibold">Password</label>
+                <input type="password" id="password" th:field="*{password}" class="form-control"
+                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                       placeholder="Minimum 6 characters">
+                <div class="invalid-feedback" th:errors="*{password}"></div>
+            </div>
+
+            <div class="mb-4">
+                <label for="confirmPassword" class="form-label fw-semibold">Confirm Password</label>
+                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control"
+                       th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                       placeholder="Re-enter your password">
+                <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+            </div>
+
+            <button type="submit" class="btn btn-navy w-100 py-2">
+                <i class="bi bi-person-plus me-1"></i> Create Account
+            </button>
+        </form>
+
+        <p class="text-center small text-muted mt-4 mb-0">
+            Already have an account?
+            <a th:href="@{/login}" class="fw-semibold text-decoration-none">Log in here</a>
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
